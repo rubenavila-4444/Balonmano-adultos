@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0B1120">
+<title>Infografía Interactiva — Dinámica y Táctica del Balonmano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #060B17;
+  --surface: #0D1526;
+  --surface2: #131D33;
+  --surface3: #192340;
+  --cyan:   #06B6D4;
+  --cyan2:  #22D3EE;
+  --amber:  #F59E0B;
+  --green:  #10B981;
+  --purple: #8B5CF6;
+  --text:   #E2E8F0;
+  --muted:  #64748B;
+  --dim:    #94A3B8;
+  --border: rgba(255,255,255,.07);
+  --r: 14px;
+  --glass: rgba(13,21,38,.7);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* ── NOISE + BG GRID ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(ellipse 70% 50% at 20% 10%, rgba(6,182,212,.06) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 80%, rgba(139,92,246,.05) 0%, transparent 70%);
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp   { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:none; } }
+@keyframes pulse    { 0%,100%{opacity:.5;} 50%{opacity:1;} }
+@keyframes scanBeam { 0%{transform:translateX(-100%);} 100%{transform:translateX(400%);} }
+@keyframes float    { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+
+/* ── SKIP ── */
+.skip { position:absolute;left:-9999px;top:0;background:var(--cyan);color:#000;padding:.5rem 1rem;z-index:9999;font-weight:700; }
+.skip:focus { left:0; }
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(6,11,23,.88);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .9rem 2rem;
+  gap: 1rem;
+}
+.nav-brand {
+  display: flex; align-items: center; gap: .75rem;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800; font-size: 1rem;
+  letter-spacing: -.02em;
+  color: var(--text);
+}
+.nav-brand .dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--cyan);
+  animation: pulse 2s ease infinite;
+}
+.nav-pills { display: flex; gap: .4rem; flex-wrap: wrap; }
+.nav-pill {
+  padding: .35rem .9rem;
+  border-radius: 50px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all .2s;
+  letter-spacing: .03em;
+}
+.nav-pill:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(6,182,212,.06); }
+.contrast-toggle {
+  background: none; border: 1px solid var(--border); color: var(--muted);
+  border-radius: 8px; padding: .35rem .7rem; cursor: pointer; font-size: .8rem;
+  transition: all .2s; white-space: nowrap;
+}
+.contrast-toggle:hover { border-color: var(--amber); color: var(--amber); }
+@media (max-width: 640px) { .nav-pills { display: none; } }
+
+/* ── HIGH CONTRAST MODE ── */
+body.hc {
+  --bg: #000;
+  --surface: #0A0A0A;
+  --surface2: #111;
+  --surface3: #1a1a1a;
+  --text: #FFFFFF;
+  --muted: #BBBBBB;
+  --dim: #CCCCCC;
+  --border: rgba(255,255,255,.2);
+}
+
+/* ── HERO ── */
+#hero {
+  padding: 5rem 2rem 4rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero-scan {
+  position: absolute; inset: 0; z-index: 0;
+  overflow: hidden; pointer-events: none;
+}
+.hero-scan::after {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 25%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(6,182,212,.04), transparent);
+  animation: scanBeam 5s linear infinite;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: rgba(6,182,212,.08);
+  border: 1px solid rgba(6,182,212,.2);
+  border-radius: 50px; padding: .3rem 1rem;
+  font-size: .72rem; font-weight: 700;
+  color: var(--cyan); letter-spacing: .12em; text-transform: uppercase;
+  margin-bottom: 1.8rem; position: relative; z-index: 1;
+}
+.hero-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2.4rem, 7vw, 5.5rem);
+  font-weight: 800;
+  line-height: .95;
+  letter-spacing: -.04em;
+  margin-bottom: 1.2rem;
+  position: relative; z-index: 1;
+}
+.hero-title .line2 { color: var(--cyan); display: block; }
+.hero-title .line3 { color: var(--amber); display: block; font-size: .65em; font-weight: 300; letter-spacing: .05em; margin-top: .4rem; }
+.hero-lead {
+  max-width: 600px; margin: 0 auto 2.5rem;
+  color: var(--dim); font-size: 1rem;
+  position: relative; z-index: 1;
+}
+.hero-metrics {
+  display: flex; flex-wrap: wrap; gap: 1px; justify-content: center;
+  position: relative; z-index: 1; max-width: 700px; margin: 0 auto;
+}
+.metric {
+  flex: 1; min-width: 120px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.2rem;
+  position: relative; overflow: hidden;
+}
+.metric:first-child { border-radius: var(--r) 0 0 var(--r); }
+.metric:last-child  { border-radius: 0 var(--r) var(--r) 0; }
+/* Underline hover effect on metrics */
+.metric::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--purple));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .35s ease;
+}
+.metric:hover::after { transform: scaleX(1); transform-origin: left; }
+.m-val {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.9rem; font-weight: 800; line-height: 1;
+  color: var(--cyan);
+}
+.m-label { font-size: .72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; margin-top: .2rem; }
+@media (max-width: 480px) { .metric:first-child,.metric:last-child { border-radius: 0; } .hero-metrics { border-radius: var(--r); overflow: hidden; } }
+
+/* ── CONTAINER ── */
+.container { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
+.sec { padding: 4rem 0; }
+.sec-label { font-size: .7rem; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: .14em; margin-bottom: .5rem; }
+.sec-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  font-weight: 800; line-height: 1.05;
+  letter-spacing: -.03em; margin-bottom: .5rem;
+}
+.sec-title em { font-style: normal; color: var(--cyan); }
+.sec-desc { color: var(--dim); max-width: 580px; margin-bottom: 2.5rem; font-size: .95rem; }
+
+/* ── BENTO ── */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+@media (max-width: 680px) { .bento { grid-template-columns: 1fr; } }
+@media (min-width: 681px) and (max-width: 900px) { .bento { grid-template-columns: 1fr 1fr; } }
+
+.b-card {
+  background: var(--surface);
+  padding: 1.8rem;
+  position: relative;
+  overflow: hidden;
+  transition: background .3s;
+}
+.b-card.wide { grid-column: span 2; }
+.b-card:hover { background: var(--surface2); }
+
+/* Explosive effect */
+.b-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(6,182,212,.09) 0%, transparent 65%);
+  opacity: 0; transition: opacity .4s;
+}
+.b-card:hover::before { opacity: 1; }
+
+/* Underline title hover */
+.b-card-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem; font-weight: 700;
+  margin-bottom: .4rem;
+  display: inline-block;
+  position: relative;
+}
+.b-card-title::after {
+  content: '';
+  position: absolute; bottom: -2px; left: 0; right: 0; height: 1.5px;
+  background: linear-gradient(90deg, var(--cyan), transparent);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .3s ease;
+}
+.b-card:hover .b-card-title::after { transform: scaleX(1); }
+
+.b-card-meta { font-size: .72rem; color: var(--cyan); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; margin-bottom: .8rem; }
+.b-card-body { font-size: .9rem; color: var(--dim); line-height: 1.6; }
+.b-card-num { font-family: 'Outfit', sans-serif; font-size: 3.2rem; font-weight: 800; color: var(--cyan); line-height: 1; margin-bottom: .3rem; }
+.b-icon { font-size: 2rem; margin-bottom: .8rem; display: block; }
+
+/* ── FIELD ── */
+#campo-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+#campo-block svg { width: 100%; max-width: 820px; display: block; margin: 0 auto; }
+.field-annots { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .8rem; margin-top: 1.5rem; }
+.fa-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  font-size: .85rem;
+  color: var(--dim);
+  transition: border-color .2s, transform .2s;
+}
+.fa-item:hover { border-color: rgba(6,182,212,.35); transform: translateY(-2px); }
+.fa-item strong { color: var(--text); display: block; margin-bottom: .2rem; font-size: .88rem; }
+
+/* ── POSITIONS GRID ── */
+.pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+.pos-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.4rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .25s, transform .25s, box-shadow .25s;
+  cursor: default;
+}
+.pos-card:hover {
+  border-color: rgba(6,182,212,.3);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(0,0,0,.3), 0 0 20px rgba(6,182,212,.05);
+}
+.pos-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(6,182,212,.07), transparent 65%);
+  opacity: 0; transition: opacity .35s;
+}
+.pos-card:hover::before { opacity: 1; }
+.pos-badge {
+  display: inline-block;
+  font-size: .65rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em;
+  border-radius: 50px; padding: .2rem .7rem;
+  margin-bottom: .8rem;
+}
+.badge-off { background: rgba(6,182,212,.12); color: var(--cyan); }
+.badge-def { background: rgba(245,158,11,.12); color: var(--amber); }
+.badge-sp  { background: rgba(16,185,129,.12); color: var(--green); }
+.pos-name { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.05rem; margin-bottom: .3rem; }
+.pos-func { font-size: .82rem; color: var(--dim); margin-bottom: .8rem; }
+.pos-attrs { display: flex; flex-wrap: wrap; gap: .3rem; }
+.attr {
+  font-size: .68rem; font-weight: 700;
+  background: var(--surface3); color: var(--muted);
+  border-radius: 50px; padding: .2rem .65rem;
+  border: 1px solid var(--border);
+}
+
+/* ── TECHNIQUES PANEL ── */
+.tec-nav { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.tec-btn {
+  padding: .5rem 1.2rem; border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent; color: var(--muted);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .85rem; font-weight: 700; cursor: pointer;
+  transition: all .2s;
+}
+.tec-btn.on, .tec-btn:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(6,182,212,.07); }
+.tec-panel { display: none; }
+.tec-panel.on {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  animation: fadeUp .3s ease;
+}
+@media (max-width: 560px) { .tec-panel.on { grid-template-columns: 1fr; } }
+.tec-info { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.8rem; }
+.tec-tag { font-size: .68rem; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: .12em; margin-bottom: .5rem; }
+.tec-name { font-family: 'Outfit', sans-serif; font-size: 1.8rem; font-weight: 800; margin-bottom: 1rem; }
+.tec-row { display: flex; flex-direction: column; gap: .7rem; }
+.tec-row-item { font-size: .88rem; color: var(--dim); }
+.tec-row-item strong { color: var(--text); }
+.tec-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+.tec-chip {
+  font-size: .7rem; font-weight: 700;
+  background: rgba(139,92,246,.15); color: #C4B5FD;
+  border-radius: 50px; padding: .22rem .75rem; letter-spacing: .05em;
+}
+.tec-vis { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r); display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.tec-vis svg { width: 100%; max-width: 220px; }
+
+/* ── ACCORDION ── */
+.acc-wrap { display: flex; flex-direction: column; gap: .5rem; }
+.acc-i { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
+.acc-t {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.1rem 1.4rem; background: none; border: none;
+  color: var(--text); font-family: 'Outfit', sans-serif; font-weight: 700; font-size: .95rem;
+  cursor: pointer; text-align: left; transition: background .2s;
+}
+.acc-t:hover { background: rgba(255,255,255,.02); }
+.acc-t .ico { font-size: 1.1rem; flex-shrink: 0; color: var(--cyan); }
+.acc-t .arr { font-size: 1rem; flex-shrink: 0; color: var(--muted); transition: transform .3s; }
+.acc-t[aria-expanded="true"] .arr { transform: rotate(180deg); }
+.acc-b { max-height: 0; overflow: hidden; transition: max-height .35s cubic-bezier(.4,0,.2,1); padding: 0 1.4rem; font-size: .9rem; color: var(--dim); line-height: 1.7; }
+.acc-b.open { max-height: 400px; padding: .2rem 1.4rem 1.3rem; }
+
+/* ── PORTERO ── */
+#gk-card {
+  background: var(--surface);
+  border: 1px solid rgba(6,182,212,.2);
+  border-radius: var(--r);
+  padding: 2.5rem;
+  display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;
+  align-items: center;
+  position: relative; overflow: hidden;
+}
+#gk-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 100% 0%, rgba(6,182,212,.07), transparent 55%);
+}
+@media (max-width: 560px) { #gk-card { grid-template-columns: 1fr; } }
+.gk-icon { text-align: center; position: relative; z-index: 1; }
+.gk-icon .emoji { font-size: 5rem; display: block; animation: float 4s ease infinite; }
+.gk-icon .gk-num { font-family: 'Outfit', sans-serif; font-size: .75rem; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: .1em; margin-top: .5rem; }
+.gk-info { position: relative; z-index: 1; }
+.gk-title { font-family: 'Outfit', sans-serif; font-size: 1.6rem; font-weight: 800; margin-bottom: .3rem; }
+.gk-sub { color: var(--cyan); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 1rem; }
+.gk-body { font-size: .92rem; color: var(--dim); margin-bottom: 1.2rem; line-height: 1.7; }
+.gk-stats { display: flex; flex-wrap: wrap; gap: .8rem; }
+.gk-stat { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: .6rem 1rem; text-align: center; }
+.gk-stat .gsn { font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--green); }
+.gk-stat .gsl { font-size: .7rem; color: var(--muted); font-weight: 600; margin-top: .1rem; }
+
+/* ── QUIZ ── */
+#quiz-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 2rem;
+}
+.quiz-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: .8rem; }
+.quiz-prog { flex: 1; max-width: 220px; height: 4px; background: var(--surface3); border-radius: 99px; overflow: hidden; }
+.quiz-prog-bar { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--purple)); border-radius: 99px; transition: width .4s ease; }
+.quiz-score { font-family: 'Outfit', sans-serif; font-size: .9rem; font-weight: 700; color: var(--cyan); }
+.quiz-counter { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.quiz-q { font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 1.3rem; min-height: 2rem; }
+.quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+@media (max-width: 440px) { .quiz-opts { grid-template-columns: 1fr; } }
+.q-o {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: .85rem 1.1rem;
+  color: var(--text); font-family: 'Space Grotesk', sans-serif;
+  font-size: .88rem; font-weight: 600; cursor: pointer;
+  transition: border-color .2s, background .2s, transform .2s;
+  text-align: left; min-height: 44px;
+}
+.q-o:hover:not(:disabled) { border-color: var(--cyan); background: rgba(6,182,212,.06); transform: translateY(-1px); }
+.q-o.correct { border-color: var(--green); background: rgba(16,185,129,.08); color: var(--green); }
+.q-o.wrong   { border-color: #EF4444; background: rgba(239,68,68,.07); color: #F87171; }
+.quiz-fb { font-size: .88rem; font-weight: 600; min-height: 1.4rem; margin-top: .8rem; }
+.quiz-fb.ok { color: var(--green); }
+.quiz-fb.ko { color: #F87171; }
+.quiz-btns { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.2rem; }
+.btn { padding: .65rem 1.5rem; border-radius: 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: .88rem; cursor: pointer; transition: transform .2s, box-shadow .2s; min-height: 44px; }
+.btn-p { background: var(--cyan); color: #000; border: none; }
+.btn-p:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(6,182,212,.3); }
+.btn-s { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+.btn-s:hover { border-color: var(--cyan); color: var(--cyan); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 2rem 2rem;
+  display: flex; flex-wrap: wrap; gap: 1rem;
+  align-items: center; justify-content: space-between;
+  font-size: .82rem; color: var(--muted);
+}
+footer strong { color: var(--cyan); }
+.footer-dots { display: flex; gap: .4rem; align-items: center; }
+.footer-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); animation: pulse 2s infinite; }
+.footer-dots span:nth-child(2) { animation-delay: .3s; background: var(--purple); }
+.footer-dots span:nth-child(3) { animation-delay: .6s; background: var(--amber); }
+
+/* ── PWA BANNER ── */
+#pwa-banner {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 200;
+  background: rgba(13,21,38,.92);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(6,182,212,.25);
+  border-radius: var(--r);
+  padding: 1.2rem 1.5rem;
+  max-width: 300px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.5), 0 0 24px rgba(6,182,212,.06);
+  transform: translateY(120px); opacity: 0;
+  transition: transform .5s cubic-bezier(.22,1,.36,1), opacity .5s;
+}
+#pwa-banner.show { transform: translateY(0); opacity: 1; }
+#pwa-banner h4 { font-family: 'Outfit', sans-serif; font-size: .95rem; font-weight: 700; margin-bottom: .4rem; }
+#pwa-banner p { font-size: .82rem; color: var(--dim); margin-bottom: 1rem; }
+.pwa-actions { display: flex; gap: .6rem; }
+#pwa-install { background: var(--cyan); color: #000; border: none; border-radius: 8px; padding: .5rem 1rem; font-weight: 700; font-size: .82rem; cursor: pointer; }
+#pwa-dismiss { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: .5rem .8rem; cursor: pointer; font-size: .82rem; }
+</style>
+</head>
+<body>
+
+<a href="#main" class="skip">Saltar al contenido principal</a>
+
+<!-- NAV -->
+<nav aria-label="Navegación principal">
+  <div class="nav-brand">
+    <div class="dot" aria-hidden="true"></div>
+    Balonmano — Táctica & Dinámica
+  </div>
+  <div class="nav-pills" role="navigation" aria-label="Secciones">
+    <a href="#overview" class="nav-pill">Visión general</a>
+    <a href="#campo-sec" class="nav-pill">Campo</a>
+    <a href="#posiciones" class="nav-pill">Posiciones</a>
+    <a href="#tecnicas" class="nav-pill">Técnicas</a>
+    <a href="#tacticas" class="nav-pill">Tácticas</a>
+    <a href="#quiz-sec" class="nav-pill">Autoevaluación</a>
+  </div>
+  <button class="contrast-toggle" onclick="toggleContrast()" aria-label="Alternar alto contraste">⊙ Contraste</button>
+</nav>
+
+<!-- HERO -->
+<header id="hero" role="banner">
+  <div class="hero-scan" aria-hidden="true"></div>
+  <div class="hero-eyebrow" aria-label="Categoría del recurso">
+    <span>◉</span> Infografía Interactiva · Adultos 30–50
+  </div>
+  <h1 class="hero-title">
+    Dinámica &amp;
+    <span class="line2">Táctica del</span>
+    <span class="line3">Balonmano — Guía analítica completa</span>
+  </h1>
+  <p class="hero-lead">Un recurso pedagógico profesional para comprender en profundidad el tercer deporte más importante de España: reglas, posiciones, técnicas y sistemas tácticos.</p>
+  <div class="hero-metrics" role="list" aria-label="Métricas clave del balonmano">
+    <div class="metric" role="listitem" tabindex="0" aria-label="7 jugadores por equipo">
+      <div class="m-val">7</div><div class="m-label">Jugadores / Equipo</div>
+    </div>
+    <div class="metric" role="listitem" tabindex="0" aria-label="Campo de 40 por 20 metros">
+      <div class="m-val">40×20</div><div class="m-label">Metros campo</div>
+    </div>
+    <div class="metric" role="listitem" tabindex="0" aria-label="Dos tiempos de 30 minutos">
+      <div class="m-val">2×30'</div><div class="m-label">Duración partido</div>
+    </div>
+    <div class="metric" role="listitem" tabindex="0" aria-label="7 metros el lanzamiento de penalti">
+      <div class="m-val">7m</div><div class="m-label">Penalti</div>
+    </div>
+    <div class="metric" role="listitem" tabindex="0" aria-label="6 metros zona exclusiva del portero">
+      <div class="m-val">6m</div><div class="m-label">Zona portero</div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- OVERVIEW BENTO -->
+<section class="sec" id="overview" aria-labelledby="ov-h">
+  <div class="container">
+    <p class="sec-label">Fundamentos</p>
+    <h2 class="sec-title" id="ov-h">Visión <em>general</em> del deporte</h2>
+    <p class="sec-desc">Historia, mecánica y elementos esenciales del balonmano en un panel de análisis modular.</p>
+    <div class="bento" role="list">
+
+      <div class="b-card wide" role="listitem" tabindex="0">
+        <div class="b-card-meta">Historia</div>
+        <div class="b-card-title">Origen e implantación</div>
+        <div class="b-card-body">El balonmano tiene referencias en la Antigua Grecia, pero sus orígenes modernos datan de finales del siglo XIX. Se asentó definitivamente tras la Primera Guerra Mundial. Inicialmente se jugaba con 11 jugadores como derivación del fútbol; más tarde se redujo a los 7 actuales por equipo.</div>
+      </div>
+
+      <div class="b-card" role="listitem" tabindex="0">
+        <span class="b-icon" aria-hidden="true">🏆</span>
+        <div class="b-card-meta">Referente histórico</div>
+        <div class="b-card-title">FC Barcelona</div>
+        <div class="b-card-body">El club más laureado del balonmano mundial, con seis Copas de Europa entre sus principales títulos.</div>
+      </div>
+
+      <div class="b-card" role="listitem" tabindex="0">
+        <div class="b-card-num">3º</div>
+        <div class="b-card-meta">Clasificación deportiva</div>
+        <div class="b-card-body">Tercer deporte en importancia en España, impulsado por las dos medallas olímpicas de bronce en Atlanta y Sídney.</div>
+      </div>
+
+      <div class="b-card" role="listitem" tabindex="0">
+        <span class="b-icon" aria-hidden="true">🏐</span>
+        <div class="b-card-meta">El balón</div>
+        <div class="b-card-title">Material y control</div>
+        <div class="b-card-body">Fabricado en cuero. El control correcto se realiza con las yemas de los dedos, lo que permite mayor precisión en pases y lanzamientos.</div>
+      </div>
+
+      <div class="b-card" role="listitem" tabindex="0">
+        <span class="b-icon" aria-hidden="true">⚖️</span>
+        <div class="b-card-meta">Regulación</div>
+        <div class="b-card-title">Sanciones</div>
+        <div class="b-card-body">Exclusión de 2 minutos, descalificación y expulsión. Dos árbitros con igual autoridad vigilan la conducta, especialmente en defensa.</div>
+      </div>
+
+      <div class="b-card" role="listitem" tabindex="0">
+        <div class="b-card-num">10'</div>
+        <div class="b-card-meta">Descanso entre tiempos</div>
+        <div class="b-card-body">El partido comprende dos periodos de 30 minutos separados por diez minutos de descanso, con reinicio de estrategia táctica.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CAMPO -->
+<section class="sec" id="campo-sec" aria-labelledby="campo-h">
+  <div class="container">
+    <p class="sec-label">Zonas de juego</p>
+    <h2 class="sec-title" id="campo-h">Análisis del <em>campo</em></h2>
+    <p class="sec-desc">Cada zona define responsabilidades tácticas distintas. Comprenderlas es clave para leer el juego.</p>
+    <div id="campo-block">
+      <svg viewBox="0 0 820 460" role="img" aria-label="Diagrama táctico del campo de balonmano con todas sus zonas identificadas" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0A1F0A"/>
+            <stop offset="100%" stop-color="#061506"/>
+          </linearGradient>
+          <filter id="gf"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="820" height="460" rx="12" fill="#061506"/>
+        <rect x="40" y="30" width="740" height="400" rx="6" fill="url(#fg)" stroke="rgba(6,182,212,.5)" stroke-width="1.8"/>
+
+        <!-- Línea media -->
+        <line x1="410" y1="30" x2="410" y2="430" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+        <circle cx="410" cy="230" r="32" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+
+        <!-- Porterías -->
+        <rect x="40"  y="188" width="18" height="84" rx="3" fill="#F59E0B" filter="url(#gf)"/>
+        <rect x="762" y="188" width="18" height="84" rx="3" fill="#F59E0B" filter="url(#gf)"/>
+
+        <!-- Zona 6m izq -->
+        <path d="M58 165 Q165 165 165 230 Q165 295 58 295" fill="rgba(6,182,212,.07)" stroke="rgba(6,182,212,.7)" stroke-width="1.8"/>
+        <!-- Zona 6m der -->
+        <path d="M762 165 Q655 165 655 230 Q655 295 762 295" fill="rgba(6,182,212,.07)" stroke="rgba(6,182,212,.7)" stroke-width="1.8"/>
+
+        <!-- Zona 9m izq -->
+        <path d="M58 125 Q225 125 225 230 Q225 335 58 335" fill="none" stroke="rgba(245,158,11,.5)" stroke-width="1.5" stroke-dasharray="7,5"/>
+        <!-- Zona 9m der -->
+        <path d="M762 125 Q595 125 595 230 Q595 335 762 335" fill="none" stroke="rgba(245,158,11,.5)" stroke-width="1.5" stroke-dasharray="7,5"/>
+
+        <!-- Puntos 7m -->
+        <circle cx="130" cy="230" r="5" fill="#F59E0B" filter="url(#gf)"/>
+        <circle cx="690" cy="230" r="5" fill="#F59E0B" filter="url(#gf)"/>
+
+        <!-- Jugadores A (cyan) -->
+        <g fill="#06B6D4" stroke="rgba(0,0,0,.6)" stroke-width="1.5">
+          <circle cx="58"  cy="230" r="14"/><!-- POR -->
+          <circle cx="232" cy="230" r="14"/><!-- PIV -->
+          <circle cx="270" cy="158" r="14"/><!-- LI -->
+          <circle cx="270" cy="302" r="14"/><!-- LD -->
+          <circle cx="325" cy="100" r="14"/><!-- EI -->
+          <circle cx="325" cy="360" r="14"/><!-- ED -->
+          <circle cx="248" cy="230" r="14"/><!-- CEN -->
+        </g>
+        <g fill="rgba(0,0,0,.8)" font-family="'Space Grotesk',sans-serif" font-size="8" font-weight="700" text-anchor="middle">
+          <text x="58"  y="234">POR</text>
+          <text x="232" y="234">PIV</text>
+          <text x="270" y="162">LI</text>
+          <text x="270" y="306">LD</text>
+          <text x="325" y="104">EI</text>
+          <text x="325" y="364">ED</text>
+          <text x="248" y="234">CEN</text>
+        </g>
+
+        <!-- Jugadores B (amber) -->
+        <g fill="#F59E0B" stroke="rgba(0,0,0,.6)" stroke-width="1.5">
+          <circle cx="762" cy="230" r="14"/>
+          <circle cx="588" cy="230" r="14"/>
+          <circle cx="550" cy="158" r="14"/>
+          <circle cx="550" cy="302" r="14"/>
+          <circle cx="495" cy="100" r="14"/>
+          <circle cx="495" cy="360" r="14"/>
+          <circle cx="572" cy="230" r="14"/>
+        </g>
+        <g fill="rgba(0,0,0,.8)" font-family="'Space Grotesk',sans-serif" font-size="8" font-weight="700" text-anchor="middle">
+          <text x="762" y="234">POR</text>
+          <text x="588" y="234">PIV</text>
+          <text x="550" y="162">LI</text>
+          <text x="550" y="306">LD</text>
+          <text x="495" y="104">EI</text>
+          <text x="495" y="364">ED</text>
+          <text x="572" y="234">CEN</text>
+        </g>
+
+        <!-- Labels -->
+        <text x="113" y="229" text-anchor="middle" fill="rgba(6,182,212,.9)" font-family="'Space Grotesk',sans-serif" font-size="11" font-weight="700">6m</text>
+        <text x="170" y="229" text-anchor="middle" fill="rgba(245,158,11,.9)" font-family="'Space Grotesk',sans-serif" font-size="10" font-weight="700">9m</text>
+
+        <!-- Dimensiones -->
+        <text x="410" y="450" text-anchor="middle" fill="rgba(255,255,255,.45)" font-family="'Space Grotesk',sans-serif" font-size="11" font-weight="600">40 metros (longitud oficial)</text>
+        <text x="808" y="234" text-anchor="middle" fill="rgba(255,255,255,.45)" font-family="'Space Grotesk',sans-serif" font-size="11" font-weight="600" transform="rotate(90,808,234)">20 metros</text>
+      </svg>
+
+      <div class="field-annots" role="list" aria-label="Anotaciones del campo">
+        <div class="fa-item" role="listitem" tabindex="0">
+          <strong>🟦 Zona de 6 metros</strong>
+          Área exclusiva del portero. Ningún jugador de campo puede acceder a ella. Rige el lanzamiento de 7 metros.
+        </div>
+        <div class="fa-item" role="listitem" tabindex="0">
+          <strong>🟡 Línea de 9 metros</strong>
+          Zona de lanzamiento exterior. Los tiros desde esta distancia requieren mayor potencia y precisión técnica.
+        </div>
+        <div class="fa-item" role="listitem" tabindex="0">
+          <strong>📍 Punto de penalti</strong>
+          A 7 metros de la portería. Solo el portero puede defender este lanzamiento directo; es la acción más decisiva del juego.
+        </div>
+        <div class="fa-item" role="listitem" tabindex="0">
+          <strong>⬜ Porterías</strong>
+          Miden 3 m × 2 m. El balón debe cruzar completamente la línea de gol para que el tanto sea válido.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POSICIONES -->
+<section class="sec" id="posiciones" aria-labelledby="pos-h">
+  <div class="container">
+    <p class="sec-label">Roles en el equipo</p>
+    <h2 class="sec-title" id="pos-h">Las 7 <em>posiciones</em></h2>
+    <p class="sec-desc">Cada posición responde a un perfil físico y táctico específico. Pasa el cursor para explorar sus atributos.</p>
+    <div class="pos-grid" role="list">
+
+      <div class="pos-card" role="listitem" tabindex="0" aria-label="Portero">
+        <span class="pos-badge badge-sp">Especialista</span>
+        <div class="pos-name">🧤 Portero</div>
+        <div class="pos-func">Defensa de portería y arranque del contraataque. Jugada clave: penalti de 7m.</div>
+        <div class="pos-attrs">
+          <span class="attr">Reflejos</span><span class="attr">Visión táctica</span><span class="attr">Sangre fría</span><span class="attr">Liderazgo</span>
+        </div>
+      </div>
+
+      <div class="pos-card" role="listitem" tabindex="0" aria-label="Central">
+        <span class="pos-badge badge-off">Ofensivo</span>
+        <div class="pos-name">🎯 Central</div>
+        <div class="pos-func">Director del juego ofensivo. Distribuye el balón y toma decisiones tácticas en tiempo real.</div>
+        <div class="pos-attrs">
+          <span class="attr">Visión de juego</span><span class="attr">Lanzamiento</span><span class="attr">Liderazgo</span>
+        </div>
+      </div>
+
+      <div class="pos-card" role="listitem" tabindex="0" aria-label="Lateral izquierdo">
+        <span class="pos-badge badge-off">Ofensivo</span>
+        <div class="pos-name">⬅️ Lat. Izquierdo</div>
+        <div class="pos-func">Atacante del flanco izquierdo. Potente lanzador, suele ser zurdo. Altura entre 1,95-2 m.</div>
+        <div class="pos-attrs">
+          <span class="attr">Potencia</span><span class="attr">Lanzamiento</span><span class="attr">Envergadura</span>
+        </div>
+      </div>
+
+      <div class="pos-card" role="listitem" tabindex="0" aria-label="Lateral derecho">
+        <span class="pos-badge badge-off">Ofensivo</span>
+        <div class="pos-name">➡️ Lat. Derecho</div>
+        <div class="pos-func">Espejo del lateral izquierdo. Domina el flanco derecho con fuerza y lanzamiento en suspensión.</div>
+        <div class="pos-attrs">
+          <span class="attr">Potencia</span><span class="attr">Salto</span><span class="attr">Envergadura</span>
+        </div>
+      </div>
+
+      <div class="pos-card" role="listitem" tabindex="0" aria-label="Pivote">
+        <span class="pos-badge badge-off">Ofensivo</span>
+        <div class="pos-name">💪 Pivote</div>
+        <div class="pos-func">Opera dentro de la defensa rival. Crea espacios mediante bloqueos y finaliza desde ángulos cortos.</div>
+        <div class="pos-attrs">
+          <span class="attr">Físico</span><span class="attr">Inteligencia posicional</span><span class="attr">Bloqueos</span>
+        </div>
+      </div>
+
+      <div class="pos-card" role="listitem" tabindex="0" aria-label="Extremo izquierdo">
+        <span class="pos-badge badge-off">Ofensivo</span>
+        <div class="pos-name">🏃 Extremo Izq.</div>
+        <div class="pos-func">Veloz y elástico. Ataca desde la línea lateral izquierda con ángulos casi imposibles.</div>
+        <div class="pos-attrs">
+          <span class="attr">Velocidad</span><span class="attr">Elasticidad</span><span class="attr">Coordinación</span>
+        </div>
+      </div>
+
+      <div class="pos-card" role="listitem" tabindex="0" aria-label="Extremo derecho">
+        <span class="pos-badge badge-off">Ofensivo</span>
+        <div class="pos-name">💨 Extremo Der.</div>
+        <div class="pos-func">Espejo del extremo izquierdo. Velocidad y elasticidad para superar al portero desde el flanco derecho.</div>
+        <div class="pos-attrs">
+          <span class="attr">Velocidad</span><span class="attr">Desborde</span><span class="attr">Remate</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PORTERO -->
+<section class="sec" id="portero" aria-labelledby="gk-h">
+  <div class="container">
+    <p class="sec-label">Jugador clave</p>
+    <h2 class="sec-title" id="gk-h">El <em>portero</em></h2>
+    <p class="sec-desc">La posición más determinante en la seguridad defensiva y el inicio del contraataque.</p>
+    <div id="gk-card" role="region" aria-label="Análisis del portero">
+      <div class="gk-icon">
+        <span class="emoji" aria-hidden="true">🧤</span>
+        <div class="gk-num">Posición clave</div>
+      </div>
+      <div class="gk-info">
+        <div class="gk-title">El guardián defensivo</div>
+        <div class="gk-sub">Seguridad · Reflejos · Visión · Contraataque</div>
+        <div class="gk-body">
+          El portero es el jugador más determinante en la seguridad defensiva del equipo. No solo debe ser rápido, ágil y de buenos reflejos, sino que necesita sangre fría y una visión táctica global, ya que casi todos los contraataques nacen de sus manos. Su intervención en el lanzamiento de 7 metros es la acción individual más importante de cualquier partido.
+        </div>
+        <div class="gk-stats" role="list" aria-label="Atributos del portero">
+          <div class="gk-stat" role="listitem">
+            <div class="gsn">⚡</div><div class="gsl">Reflejos</div>
+          </div>
+          <div class="gk-stat" role="listitem">
+            <div class="gsn">👁️</div><div class="gsl">Visión táctica</div>
+          </div>
+          <div class="gk-stat" role="listitem">
+            <div class="gsn">🎯</div><div class="gsl">Penalti 7m</div>
+          </div>
+          <div class="gk-stat" role="listitem">
+            <div class="gsn">🚀</div><div class="gsl">Contraataque</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TÉCNICAS -->
+<section class="sec" id="tecnicas" aria-labelledby="tec-h">
+  <div class="container">
+    <p class="sec-label">Biomecánica del lanzamiento</p>
+    <h2 class="sec-title" id="tec-h"><em>Técnicas</em> de lanzamiento</h2>
+    <p class="sec-desc">Tres modalidades técnicas fundamentales. Cada una responde a una lectura táctica diferente de la situación de juego.</p>
+    <div class="tec-nav" role="tablist" aria-label="Técnicas de lanzamiento">
+      <button class="tec-btn on" role="tab" aria-selected="true" aria-controls="tp-sus" id="tb-sus" onclick="showTec('sus')">Suspensión</button>
+      <button class="tec-btn" role="tab" aria-selected="false" aria-controls="tp-apo" id="tb-apo" onclick="showTec('apo')">Apoyo</button>
+      <button class="tec-btn" role="tab" aria-selected="false" aria-controls="tp-cad" id="tb-cad" onclick="showTec('cad')">Cadera</button>
+    </div>
+
+    <div id="tp-sus" class="tec-panel on" role="tabpanel" aria-labelledby="tb-sus">
+      <div class="tec-info">
+        <div class="tec-tag">Técnica 01 — Aérea</div>
+        <div class="tec-name">Suspensión</div>
+        <div class="tec-row">
+          <div class="tec-row-item"><strong>Cuándo se usa:</strong> Para superar la defensa en altura desde el borde del área de 6 metros.</div>
+          <div class="tec-row-item"><strong>Ventaja táctica:</strong> Genera un ángulo de lanzamiento superior que maximiza la dificultad para el portero.</div>
+          <div class="tec-row-item"><strong>Lectura de juego:</strong> El jugador marca los pasos reglamentarios y salta; el lanzamiento se ejecuta en el momento de máxima suspensión o en la caída controlada.</div>
+        </div>
+        <div class="tec-chips">
+          <span class="tec-chip">AÉREO</span><span class="tec-chip">ALTO RENDIMIENTO</span><span class="tec-chip">ÁNGULO SUPERIOR</span>
+        </div>
+      </div>
+      <div class="tec-vis" aria-label="Representación visual de suspensión">
+        <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="68" r="20" fill="#06B6D4" opacity=".9"/>
+          <rect x="90" y="86" width="20" height="55" rx="8" fill="#06B6D4" opacity=".85"/>
+          <rect x="68" y="90" width="24" height="9" rx="4" fill="#06B6D4" opacity=".7" transform="rotate(-35,80,94)"/>
+          <rect x="112" y="78" width="26" height="9" rx="4" fill="#06B6D4" opacity=".7" transform="rotate(30,125,83)"/>
+          <circle cx="150" cy="72" r="11" fill="#F59E0B" opacity=".9"/>
+          <rect x="90" y="136" width="11" height="46" rx="5" fill="#06B6D4" opacity=".72" transform="rotate(-18,96,159)"/>
+          <rect x="104" y="136" width="11" height="46" rx="5" fill="#06B6D4" opacity=".72" transform="rotate(22,110,159)"/>
+          <line x1="30" y1="218" x2="170" y2="218" stroke="rgba(6,182,212,.25)" stroke-width="1.5"/>
+          <path d="M100 210 L100 175 M93 183 L100 175 L107 183" stroke="rgba(16,185,129,.6)" stroke-width="1.8" fill="none"/>
+          <text x="100" y="238" text-anchor="middle" fill="rgba(6,182,212,.7)" font-family="'Space Grotesk',sans-serif" font-size="10" font-weight="600">Salto + lanzamiento</text>
+        </svg>
+      </div>
+    </div>
+
+    <div id="tp-apo" class="tec-panel" role="tabpanel" aria-labelledby="tb-apo">
+      <div class="tec-info">
+        <div class="tec-tag">Técnica 02 — Con apoyo</div>
+        <div class="tec-name">Apoyo</div>
+        <div class="tec-row">
+          <div class="tec-row-item"><strong>Cuándo se usa:</strong> Cuando el jugador mantiene al menos un pie en contacto con el suelo para conservar la capacidad de amago.</div>
+          <div class="tec-row-item"><strong>Ventaja táctica:</strong> Permite rectificar la dirección del lanzamiento en el último instante según la posición del portero.</div>
+          <div class="tec-row-item"><strong>Lectura de juego:</strong> Mayor control posicional; la versatilidad supone mayor dificultad técnica para el defensor.</div>
+        </div>
+        <div class="tec-chips">
+          <span class="tec-chip">CONTROL</span><span class="tec-chip">AMAGO</span><span class="tec-chip">VERSATIL</span>
+        </div>
+      </div>
+      <div class="tec-vis" aria-label="Representación visual de apoyo">
+        <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="68" r="20" fill="#8B5CF6" opacity=".9"/>
+          <rect x="90" y="86" width="20" height="58" rx="8" fill="#8B5CF6" opacity=".85"/>
+          <rect x="68" y="88" width="26" height="9" rx="4" fill="#8B5CF6" opacity=".7" transform="rotate(-20,81,92)"/>
+          <rect x="112" y="78" width="26" height="9" rx="4" fill="#8B5CF6" opacity=".7" transform="rotate(25,125,82)"/>
+          <circle cx="150" cy="73" r="11" fill="#F59E0B" opacity=".9"/>
+          <rect x="90" y="140" width="11" height="50" rx="5" fill="#8B5CF6" opacity=".72" transform="rotate(5,96,165)"/>
+          <rect x="104" y="140" width="11" height="50" rx="5" fill="#8B5CF6" opacity=".72" transform="rotate(-5,110,165)"/>
+          <ellipse cx="96" cy="215" rx="14" ry="5" fill="rgba(139,92,246,.35)"/>
+          <line x1="30" y1="218" x2="170" y2="218" stroke="rgba(139,92,246,.25)" stroke-width="1.5"/>
+          <text x="100" y="238" text-anchor="middle" fill="rgba(139,92,246,.8)" font-family="'Space Grotesk',sans-serif" font-size="10" font-weight="600">Pie en contacto</text>
+        </svg>
+      </div>
+    </div>
+
+    <div id="tp-cad" class="tec-panel" role="tabpanel" aria-labelledby="tb-cad">
+      <div class="tec-info">
+        <div class="tec-tag">Técnica 03 — Bajo</div>
+        <div class="tec-name">Cadera</div>
+        <div class="tec-row">
+          <div class="tec-row-item"><strong>Cuándo se usa:</strong> Cuando la defensa y el portero anticipan un lanzamiento alto; el balón queda oculto hasta el último instante.</div>
+          <div class="tec-row-item"><strong>Ventaja táctica:</strong> Sorprende al portero con un tiro bajo que contradice la expectativa táctica del defensor.</div>
+          <div class="tec-row-item"><strong>Lectura de juego:</strong> Especialmente efectivo contra porteros de gran altura que cubren bien los ángulos superiores.</div>
+        </div>
+        <div class="tec-chips">
+          <span class="tec-chip">SORPRESA</span><span class="tec-chip">BAJO</span><span class="tec-chip">OCULTAMIENTO</span>
+        </div>
+      </div>
+      <div class="tec-vis" aria-label="Representación visual de cadera">
+        <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="68" r="20" fill="#F59E0B" opacity=".9"/>
+          <rect x="90" y="86" width="20" height="60" rx="8" fill="#F59E0B" opacity=".85"/>
+          <rect x="66" y="128" width="28" height="9" rx="4" fill="#F59E0B" opacity=".7" transform="rotate(28,80,132)"/>
+          <circle cx="52" cy="147" r="11" fill="#06B6D4" opacity=".9"/>
+          <rect x="112" y="88" width="24" height="9" rx="4" fill="#F59E0B" opacity=".7" transform="rotate(-15,124,92)"/>
+          <rect x="90" y="142" width="11" height="50" rx="5" fill="#F59E0B" opacity=".72"/>
+          <rect x="104" y="142" width="11" height="50" rx="5" fill="#F59E0B" opacity=".72"/>
+          <path d="M60 140 Q80 120 100 100" stroke="rgba(245,158,11,.6)" stroke-width="1.8" fill="none" stroke-dasharray="5,3"/>
+          <line x1="30" y1="218" x2="170" y2="218" stroke="rgba(245,158,11,.25)" stroke-width="1.5"/>
+          <text x="100" y="238" text-anchor="middle" fill="rgba(245,158,11,.8)" font-family="'Space Grotesk',sans-serif" font-size="10" font-weight="600">Lanzamiento bajo</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TÁCTICAS ACCORDION -->
+<section class="sec" id="tacticas" aria-labelledby="tac-h">
+  <div class="container">
+    <p class="sec-label">Sistemas y jugadas</p>
+    <h2 class="sec-title" id="tac-h">Dinámica <em>táctica</em></h2>
+    <p class="sec-desc">Las acciones colectivas que estructuran el ataque y la defensa en el balonmano moderno.</p>
+    <div class="acc-wrap" id="acc-wrap">
+
+      <div class="acc-i">
+        <button class="acc-t" aria-expanded="false" aria-controls="a1">
+          <span><span class="ico" aria-hidden="true">⚡</span> Cruce entre laterales</span><span class="arr" aria-hidden="true">▼</span>
+        </button>
+        <div class="acc-b" id="a1" role="region">
+          Dos laterales intercambian sus posiciones para crear confusión en la defensa contraria. Uno actúa como señuelo llevándose al defensor, mientras el otro recibe libre para lanzar. Requiere coordinación perfecta y timing preciso entre los dos jugadores.
+        </div>
+      </div>
+
+      <div class="acc-i">
+        <button class="acc-t" aria-expanded="false" aria-controls="a2">
+          <span><span class="ico" aria-hidden="true">🔒</span> Bloqueo del pivote</span><span class="arr" aria-hidden="true">▼</span>
+        </button>
+        <div class="acc-b" id="a2" role="region">
+          El pivote utiliza su cuerpo para fijar o bloquear legalmente a un defensor, liberando un corredor de penetración para un compañero. Es la base del ataque posicional organizado y exige un pivote con gran fortaleza física e inteligencia de posicionamiento.
+        </div>
+      </div>
+
+      <div class="acc-i">
+        <button class="acc-t" aria-expanded="false" aria-controls="a3">
+          <span><span class="ico" aria-hidden="true">🚀</span> Transición ofensiva — Contraataque</span><span class="arr" aria-hidden="true">▼</span>
+        </button>
+        <div class="acc-b" id="a3" role="region">
+          Arranca de las manos del portero tras una parada. El equipo transita en velocidad máxima antes de que la defensa rival se repliegue y se reorganice. Los extremos son piezas clave por su velocidad en la transición; el central debe tomar la decisión de cuándo acelerar o esperar.
+        </div>
+      </div>
+
+      <div class="acc-i">
+        <button class="acc-t" aria-expanded="false" aria-controls="a4">
+          <span><span class="ico" aria-hidden="true">🔄</span> Circulación rápida de balón</span><span class="arr" aria-hidden="true">▼</span>
+        </button>
+        <div class="acc-b" id="a4" role="region">
+          Secuencia de pases cortos y rápidos entre los atacantes para desplazar lateralmente la defensa rival. El objetivo es superar la velocidad de reacción defensiva, generando un espacio libre que permita el lanzamiento desde zona favorable. La fluidez en el pase es determinante.
+        </div>
+      </div>
+
+      <div class="acc-i">
+        <button class="acc-t" aria-expanded="false" aria-controls="a5">
+          <span><span class="ico" aria-hidden="true">📌</span> Fijación defensiva</span><span class="arr" aria-hidden="true">▼</span>
+        </button>
+        <div class="acc-b" id="a5" role="region">
+          Un jugador con amenaza real de lanzamiento obliga a dos defensores a marcarlo, dejando a un compañero en superioridad numérica local. Su efectividad depende directamente del peligro real que represente el jugador que realiza la fijación; sin credibilidad de lanzamiento, la defensa no se mueve.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- AUTOEVALUACIÓN -->
+<section class="sec" id="quiz-sec" aria-labelledby="quiz-h">
+  <div class="container">
+    <p class="sec-label">Autoevaluación</p>
+    <h2 class="sec-title" id="quiz-h">Verifica tu <em>comprensión</em></h2>
+    <p class="sec-desc">5 preguntas de opción múltiple con retroalimentación inmediata y puntaje acumulado.</p>
+    <div id="quiz-block">
+      <div class="quiz-top">
+        <div class="quiz-score" id="q-score" aria-live="polite">Puntaje: 0 / 0</div>
+        <div class="quiz-prog" role="progressbar" aria-label="Progreso" aria-valuenow="0" aria-valuemin="0" aria-valuemax="5">
+          <div class="quiz-prog-bar" id="q-prog" style="width:0%"></div>
+        </div>
+        <span class="quiz-counter" id="q-ctr"></span>
+      </div>
+      <div class="quiz-q" id="q-q"></div>
+      <div class="quiz-opts" id="q-opts" role="group" aria-label="Opciones de respuesta"></div>
+      <div class="quiz-fb" id="q-fb" aria-live="polite" role="status"></div>
+      <div class="quiz-btns">
+        <button class="btn btn-p" id="q-next" style="display:none" onclick="nextQ()">Siguiente →</button>
+        <button class="btn btn-s" id="q-restart" style="display:none" onclick="initQ()">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+  <!-- ✏️ REEMPLAZA: escribe tu nombre y apellido aquí -->
+  <span>Elaborado por: <strong>[Ruben Avila]</strong></span>
+  <span style="color:var(--surface3)">|</span>
+  <span>📚 Recurso pedagógico · Balonmano · 2025 · Basado en infografía de EL MUNDO (F.A. Anguís / C.G. Miranda)</span>
+</footer>
+
+<div id="pwa-banner" role="dialog" aria-label="Instalar aplicación">
+  <h4>📲 Instalar como aplicación</h4>
+  <p>Accede a este recurso educativo sin conexión, directamente desde tu dispositivo.</p>
+  <div class="pwa-actions">
+    <button id="pwa-install">Instalar</button>
+    <button id="pwa-dismiss">Ahora no</button>
+  </div>
+</div>
+
+<script>
+// ── CONTRAST TOGGLE ──
+function toggleContrast() {
+  document.body.classList.toggle('hc');
+}
+
+// ── EXPLOSIVE HOVER (bento + pos cards) ──
+document.querySelectorAll('.b-card, .pos-card').forEach(c => {
+  c.addEventListener('mousemove', e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100)+'%');
+    c.style.setProperty('--my', ((e.clientY-r.top)/r.height*100)+'%');
+  });
+});
+
+// ── TABS (tecnicas) ──
+function showTec(id) {
+  ['sus','apo','cad'].forEach(k => {
+    const btn = document.getElementById('tb-'+k);
+    const panel = document.getElementById('tp-'+k);
+    const active = k === id;
+    btn.classList.toggle('on', active);
+    btn.setAttribute('aria-selected', active);
+    panel.classList.toggle('on', active);
+  });
+}
+
+// ── ACCORDION ──
+document.querySelectorAll('.acc-t').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const exp = btn.getAttribute('aria-expanded') === 'true';
+    document.querySelectorAll('.acc-t').forEach(b => {
+      b.setAttribute('aria-expanded','false');
+      document.getElementById(b.getAttribute('aria-controls')).classList.remove('open');
+    });
+    if (!exp) {
+      btn.setAttribute('aria-expanded','true');
+      document.getElementById(btn.getAttribute('aria-controls')).classList.add('open');
+    }
+  });
+});
+
+// ── QUIZ ──
+const qs = [
+  { q:"¿Cuántos jugadores por equipo incluye el portero en balonmano?", o:["5","6","7","9"], c:2 },
+  { q:"¿Cuál es la dimensión oficial del campo de balonmano?", o:["30×15m","40×20m","50×25m","45×20m"], c:1 },
+  { q:"¿Qué técnica de lanzamiento permite ocultar el balón hasta el último instante desde abajo?", o:["Suspensión","Apoyo","Cadera","Caída"], c:2 },
+  { q:"¿Qué jugada táctica nace de las manos del portero tras una parada?", o:["Cruce","Fijación","Contraataque","Circulación"], c:2 },
+  { q:"¿Cuánto dura cada tiempo de juego en un partido oficial?", o:["25 minutos","45 minutos","30 minutos","20 minutos"], c:2 },
+  { q:"¿A qué distancia se ejecuta el penalti en balonmano?", o:["5 metros","6 metros","7 metros","9 metros"], c:2 },
+  { q:"¿Qué posición dirige el ataque y organiza las jugadas colectivas?", o:["Extremo","Pivote","Portero","Central"], c:3 },
+  { q:"¿Qué técnica mantiene contacto con el suelo y permite rectificar la dirección del lanzamiento?", o:["Suspensión","Apoyo","Cadera","Salto"], c:1 },
+];
+
+let pool, qi, sc, ans;
+
+function initQ() {
+  pool = [...qs].sort(()=>Math.random()-.5).slice(0,5);
+  qi=0; sc=0; ans=false;
+  ['q-next','q-restart'].forEach(id => document.getElementById(id).style.display='none');
+  document.getElementById('q-fb').textContent='';
+  document.getElementById('q-fb').className='quiz-fb';
+  renderQ();
+}
+
+function renderQ() {
+  if(qi>=pool.length){ endQ(); return; }
+  const q=pool[qi];
+  document.getElementById('q-q').textContent=`${qi+1}. ${q.q}`;
+  document.getElementById('q-ctr').textContent=`${qi} / ${pool.length}`;
+  document.getElementById('q-prog').style.width=(qi/pool.length*100)+'%';
+  document.getElementById('q-prog').parentElement.setAttribute('aria-valuenow',qi);
+  document.getElementById('q-score').textContent=`Puntaje: ${sc} / ${qi}`;
+  document.getElementById('q-fb').textContent='';
+  document.getElementById('q-fb').className='quiz-fb';
+  document.getElementById('q-next').style.display='none';
+  const cont=document.getElementById('q-opts'); cont.innerHTML=''; ans=false;
+  q.o.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='q-o'; b.textContent=opt;
+    b.setAttribute('aria-label',`Opción ${i+1}: ${opt}`);
+    b.onclick=()=>checkQ(i,q.c,b);
+    cont.appendChild(b);
+  });
+}
+
+function checkQ(sel,cor,el) {
+  if(ans)return; ans=true;
+  document.querySelectorAll('.q-o').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('q-fb');
+  if(sel===cor){ el.classList.add('correct'); sc++; fb.textContent='✓ Correcto'; fb.className='quiz-fb ok'; }
+  else { el.classList.add('wrong'); document.querySelectorAll('.q-o')[cor].classList.add('correct'); fb.textContent='✗ Incorrecto — la opción correcta está indicada en verde.'; fb.className='quiz-fb ko'; }
+  qi++;
+  document.getElementById('q-score').textContent=`Puntaje: ${sc} / ${qi}`;
+  document.getElementById('q-ctr').textContent=`${qi} / ${pool.length}`;
+  document.getElementById('q-prog').style.width=(qi/pool.length*100)+'%';
+  if(qi<pool.length) document.getElementById('q-next').style.display='inline-flex';
+  else setTimeout(endQ,900);
+}
+
+function nextQ(){renderQ();}
+
+function endQ(){
+  const pct=Math.round(sc/pool.length*100);
+  document.getElementById('q-q').textContent=`Resultado: ${sc} / ${pool.length} (${pct}%) — ${pct>=80?'Nivel avanzado. Dominio táctico sólido.':pct>=60?'Nivel intermedio. Revisa los módulos más débiles.':'Nivel inicial. Se recomienda revisar todos los contenidos.'}`;
+  document.getElementById('q-opts').innerHTML='';
+  document.getElementById('q-fb').textContent='';
+  document.getElementById('q-next').style.display='none';
+  document.getElementById('q-restart').style.display='inline-flex';
+  document.getElementById('q-prog').style.width='100%';
+  document.getElementById('q-ctr').textContent=`${pool.length} / ${pool.length}`;
+}
+
+initQ();
+
+// ── PWA ──
+let dp;
+const ban=document.getElementById('pwa-banner');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;setTimeout(()=>ban.classList.add('show'),4500);});
+document.getElementById('pwa-install').onclick=async()=>{ban.classList.remove('show');if(dp){dp.prompt();await dp.userChoice;dp=null;}};
+document.getElementById('pwa-dismiss').onclick=()=>ban.classList.remove('show');
+
+if('serviceWorker' in navigator){
+  const sw=`const C='balonmano-adult-v1';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['/']))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(()=>{});
+}
+
+const mf={name:"Balonmano — Táctica & Dinámica",short_name:"BalonTAC",start_url:"/",display:"standalone",background_color:"#060B17",theme_color:"#06B6D4",icons:[{src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤾</text></svg>",sizes:"192x192",type:"image/svg+xml"}]};
+const ml=document.createElement('link'); ml.rel='manifest'; ml.href='data:application/json,'+encodeURIComponent(JSON.stringify(mf)); document.head.appendChild(ml);
+
+// ── FADE IN ──
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.animation='fadeUp .5s ease both';io.unobserve(e.target);}}),{threshold:.08});
+document.querySelectorAll('section, .b-card, .pos-card, .fa-item, .acc-i, #gk-card, #quiz-block').forEach(el=>{el.style.opacity='0';io.observe(el);});
+</script>
+</body>
+</html>
